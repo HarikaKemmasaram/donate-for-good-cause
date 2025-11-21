@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Charity Details</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<header>
+    <h1>Charity Details</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/charities">Charities</a>
+        <a href="/feed">Donations Feed</a>
+    </nav>
+</header>
+
+<section>
+    <div id="charity-info" class="charity-details"></div>
+
+    <div class="donate-buttons">
+        <button onclick="donateMoney()">Donate Money</button>
+        <button onclick="donateGoods()">Donate Goods</button>
+    </div>
+</section>
+
+<script>
+    // Extract charity ID from URL (/charities/<id>)
+    const charityId = window.location.pathname.split("/").pop();
+
+    async function loadCharity() {
+        const response = await fetch(`/charities/${charityId}`);
+        const charity = await response.json();
+
+        let container = document.getElementById("charity-info");
+        container.innerHTML = `
+            <h2>${charity.name}</h2>
+            <p><strong>Email:</strong> ${charity.email}</p>
+            <p><strong>Phone:</strong> ${charity.phone || "N/A"}</p>
+            <p><strong>Address:</strong> ${charity.address || "Not provided"}</p>
+            <p><strong>Description:</strong> ${charity.description || "No description available"}</p>
+        `;
+    }
+
+    function donateMoney() {
+        window.location.href = `/donate/money?charity_id=${charityId}`;
+    }
+
+    function donateGoods() {
+        window.location.href = `/donate/goods?charity_id=${charityId}`;
+    }
+
+    window.onload = loadCharity;
+</script>
+
+</body>
+</html>

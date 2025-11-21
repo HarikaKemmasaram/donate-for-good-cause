@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>All Charities</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Charity List</h1>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/charities">Charities</a>
+            <a href="/feed">Donations Feed</a>
+        </nav>
+    </header>
+
+    <section>
+        <h2>Available Charities</h2>
+        <div id="charity-list" class="charity-container"></div>
+    </section>
+
+    <script>
+        async function loadCharities() {
+            const response = await fetch("/charities/");
+            const charities = await response.json();
+
+            let container = document.getElementById("charity-list");
+            container.innerHTML = "";
+
+            charities.forEach(charity => {
+                container.innerHTML += `
+                    <div class="charity-card">
+                        <h3>${charity.name}</h3>
+                        <p>${charity.description || "No description available"}</p>
+                        <p><strong>Email:</strong> ${charity.email}</p>
+
+                        <a href="/charities/${charity.id}">
+                            <button>View Details</button>
+                        </a>
+                    </div>
+                `;
+            });
+        }
+
+        window.onload = loadCharities;
+    </script>
+
+</body>
+</html>

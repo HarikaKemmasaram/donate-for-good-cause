@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Donations Feed</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<header>
+    <h1>Donation Feed</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/charities">Charities</a>
+        <a href="/feed">Donations Feed</a>
+    </nav>
+</header>
+
+<section>
+    <h2>Latest Donation Updates</h2>
+    <div id="feed-container"></div>
+</section>
+
+<script>
+    async function loadFeed() {
+        const response = await fetch("/feed/");
+        const feed = await response.json();
+
+        let container = document.getElementById("feed-container");
+        container.innerHTML = "";
+
+        feed.forEach(post => {
+            let media = "";
+
+            if (post.media_path) {
+                const ext = post.media_path.split(".").pop().toLowerCase();
+
+                if (["jpg", "jpeg", "png"].includes(ext)) {
+                    media = `<img src="/${post.media_path}" class="feed-media">`;
+                }
+                else if (["mp4", "mov", "avi"].includes(ext)) {
+                    media = `
+                        <video controls class="feed-media">
+                            <source src="/${post.media_path}" type="video/${ext}">
+                        </video>`;
+                }
+            }
+
+            container.innerHTML += `
+                <div class="feed-card">
+                    <h3>${post.charity_name}</h3>
+                    <p>${post.message || ""}</p>
+                    ${media}
+                    <small><strong>Posted:</strong> ${post.created_at}</small>
+                </div>
+            `;
+        });
+    }
+
+    window.onload = loadFeed;
+</script>
+
+</body>
+</html>

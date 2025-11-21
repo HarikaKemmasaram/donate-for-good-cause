@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Donate Money</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<header>
+    <h1>Donate Money</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/charities">Charities</a>
+        <a href="/feed">Donations Feed</a>
+    </nav>
+</header>
+
+<section>
+    <h2>Enter Donation Details</h2>
+
+    <form id="donationForm">
+        <label>Your Name:</label>
+        <input type="text" id="donor_name" required>
+
+        <label>Your Email:</label>
+        <input type="email" id="donor_email" required>
+
+        <label>Donation Amount:</label>
+        <input type="number" id="amount" required>
+
+        <button type="submit">Donate</button>
+    </form>
+
+    <p id="status-message"></p>
+</section>
+
+<script>
+    // Get charity_id from query string
+    const urlParams = new URLSearchParams(window.location.search);
+    const charity_id = urlParams.get("charity_id");
+
+    const form = document.getElementById("donationForm");
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const donationData = {
+            charity_id: charity_id,
+            donor_name: document.getElementById("donor_name").value,
+            donor_email: document.getElementById("donor_email").value,
+            amount: document.getElementById("amount").value
+        };
+
+        const response = await fetch("/donations/money", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(donationData)
+        });
+
+        const result = await response.json();
+
+        document.getElementById("status-message").innerText = result.message;
+
+        // Redirect after donation
+        setTimeout(() => {
+            window.location.href = "/feed";
+        }, 1500);
+    });
+</script>
+
+</body>
+</html>
